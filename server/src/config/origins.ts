@@ -9,7 +9,7 @@ const DEV_VITE_ORIGIN_REGEX = /^http:\/\/(localhost|127\.0\.0\.1):517\d$/;
  */
 export function isAllowedOrigin(origin: string): boolean {
   const configuredOrigins = env.CLIENT_URL.split(',')
-    .map((o) => o.trim())
+    .map((o) => o.trim().replace(/\/+$/, ''))
     .filter(Boolean);
 
   if (configuredOrigins.includes(origin)) {

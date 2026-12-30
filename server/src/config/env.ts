@@ -12,7 +12,20 @@ dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(5000),
-  CLIENT_URL: z.string().url().default('http://localhost:5173'),
+  CLIENT_URL: z
+    .string()
+    .trim()
+    .transform((val) => (val === '' ? 'http://localhost:5173' : val))
+    .default('http://localhost:5173')
+    .refine(
+      (val) =>
+        val
+          .split(',')
+          .map((u) => u.trim())
+          .filter(Boolean)
+          .every((u) => z.string().url().safeParse(u).success),
+      { message: 'CLIENT_URL must contain valid http(s) URLs (comma-separated if multiple)' }
+    ),
   MONGODB_URI: z
     .string()
     .optional()
