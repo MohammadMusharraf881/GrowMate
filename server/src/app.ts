@@ -22,6 +22,9 @@ import { errorHandler } from './middleware/errorHandler.js';
 
 const app = express();
 
+// Trust first reverse proxy (Render) for accurate client IP in rate limiting
+app.set('trust proxy', 1);
+
 // Security headers
 app.use(helmet());
 
