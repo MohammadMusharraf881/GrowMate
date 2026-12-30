@@ -1,0 +1,43 @@
+import path from 'path';
+import { fileURLToPath } from 'url';
+import dotenv from 'dotenv';
+import { z } from 'zod';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Always load server/.env regardless of the working directory
+dotenv.config({ path: path.resolve(__dirname, '../../.env') });
+
+const envSchema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  PORT: z.coerce.number().int().positive().default(5000),
+  CLIENT_URL: z.string().url().default('http://localhost:5173'),
+  MONGODB_URI: z
+    .string()
+    .optional()
+    .refine(
+      (val) => {
+        if (process.env.NODE_ENV === 'test') return true;
+        return Boolean(val && (val.startsWith('mongodb://') || val.startsWith('mongodb+srv://')));
+      },
+      { message: 'MONGODB_URI must be a valid mongodb:// or mongodb+srv:// connection string' }
+    ),
+  JWT_ACCESS_SECRET: z
+    .string()
+    .min(16)
+    .default('dev-growmate-access-secret-change-in-prod'),
+  JWT_REFRESH_SECRET: z
+    .string()
+    .min(16)
+    .default('dev-growmate-refresh-secret-change-in-prod'),
+});
+
+const parsed = envSchema.safeParse(process.env);
+
+if (!parsed.success) {
+  console.error('Invalid environment configuration:', parsed.error.flatten().fieldErrors);
+  process.exit(1);
+}
+
+export const env = parsed.data;
