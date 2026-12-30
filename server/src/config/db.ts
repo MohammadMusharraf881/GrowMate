@@ -11,7 +11,7 @@ export async function connectDatabase(): Promise<void> {
   }
 
   // Fallback to reliable public DNS resolvers for mongodb+srv:// SRV lookups on Windows
-  if (env.MONGODB_URI.startsWith('mongodb+srv://')) {
+  if (process.platform === 'win32' && env.MONGODB_URI.startsWith('mongodb+srv://')) {
     dns.setServers(['8.8.8.8', '1.1.1.1']);
   }
 
@@ -19,7 +19,10 @@ export async function connectDatabase(): Promise<void> {
     console.error('MongoDB connection error:', err);
   });
 
-  await mongoose.connect(env.MONGODB_URI, { family: 4 });
+  await mongoose.connect(env.MONGODB_URI, {
+    family: 4,
+    serverSelectionTimeoutMS: 10000,
+  });
   console.info('Connected to MongoDB');
 }
 
