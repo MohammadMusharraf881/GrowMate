@@ -84,7 +84,7 @@ const requiredRoleSchema = new Schema<IRequiredRole>(
 
 const projectSchema = new Schema<IProjectDocument>(
   {
-    organizerId: { type: Schema.Types.ObjectId, ref: 'User', required: true, immutable: true },
+    organizerId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
     title: { type: String, required: true, trim: true, minlength: 5, maxlength: 120 },
     description: { type: String, required: true, trim: true, minlength: 20, maxlength: 5000 },
     problemStatement: { type: String, trim: true, maxlength: 2000, default: '' },

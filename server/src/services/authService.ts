@@ -30,6 +30,8 @@ export function sanitizeUser(user: IUserDocument) {
     githubUrl: user.githubUrl || '',
     linkedinUrl: user.linkedinUrl || '',
     savedProjectIds: (user.savedProjectIds ?? []).map((id) => id.toString()),
+    role: user.role ?? 'user',
+    accountStatus: user.accountStatus ?? 'active',
     createdAt: user.createdAt,
   };
 }
@@ -39,6 +41,7 @@ async function issueTokens(user: IUserDocument): Promise<AuthTokens> {
     id: user._id.toString(),
     email: user.email,
     name: user.name,
+    role: user.role ?? 'user',
   });
 
   const refreshToken = generateRefreshToken();
@@ -77,7 +80,7 @@ export async function registerUser(input: {
 
 export async function loginUser(input: { email: string; password: string }) {
   const user = await User.findOne({ email: input.email }).select('+passwordHash');
-  if (!user) {
+  if (!user || user.accountStatus !== 'active') {
     throw new AppError('Invalid email or password', 401, 'INVALID_CREDENTIALS');
   }
 
@@ -110,8 +113,8 @@ export async function rotateRefreshToken(rawToken: string | undefined) {
   await existing.save();
 
   const user = await User.findById(existing.userId);
-  if (!user) {
-    throw new AppError('User not found', 401, 'UNAUTHORIZED');
+  if (!user || user.accountStatus !== 'active') {
+    throw new AppError('Account is no longer active', 401, 'UNAUTHORIZED');
   }
 
   const tokens = await issueTokens(user);
@@ -126,7 +129,7 @@ export async function revokeRefreshToken(rawToken: string | undefined): Promise<
 
 export async function getCurrentUser(userId: string) {
   const user = await User.findById(userId);
-  if (!user) {
+  if (!user || user.accountStatus !== 'active') {
     throw new AppError('User not found', 404, 'USER_NOT_FOUND');
   }
   return sanitizeUser(user);

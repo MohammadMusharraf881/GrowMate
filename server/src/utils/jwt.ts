@@ -14,7 +14,12 @@ export function signAccessToken(payload: AuthUserPayload): string {
 
 export function verifyAccessToken(token: string): AuthUserPayload {
   const decoded = jwt.verify(token, env.JWT_ACCESS_SECRET) as jwt.JwtPayload & AuthUserPayload;
-  return { id: decoded.id, email: decoded.email, name: decoded.name };
+  return {
+    id: decoded.id,
+    email: decoded.email,
+    name: decoded.name,
+    role: decoded.role ?? 'user',
+  };
 }
 
 export function generateRefreshToken(): string {

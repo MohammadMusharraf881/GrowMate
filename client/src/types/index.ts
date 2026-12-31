@@ -1,4 +1,6 @@
 export type ExperienceLevel = 'beginner' | 'intermediate' | 'advanced';
+export type UserRole = 'user' | 'admin';
+export type AccountStatus = 'active' | 'suspended' | 'deleted';
 export type PreferredExperienceLevel = 'any' | 'beginner' | 'intermediate' | 'advanced';
 
 export type ProjectCategory =
@@ -56,7 +58,28 @@ export interface User {
   githubUrl?: string;
   linkedinUrl?: string;
   savedProjectIds?: string[];
+  role?: UserRole;
+  accountStatus?: AccountStatus;
   createdAt?: string;
+}
+
+export interface AdminUserItem {
+  id: string;
+  name: string;
+  email: string;
+  avatarUrl?: string;
+  role: UserRole;
+  accountStatus: AccountStatus;
+  experienceLevel: ExperienceLevel;
+  skillsCount: number;
+  createdAt: string;
+}
+
+export interface AdminStats {
+  totalUsers: number;
+  activeUsers: number;
+  adminCount: number;
+  recentUsers: number;
 }
 
 export interface UserSummary {

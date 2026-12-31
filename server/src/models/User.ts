@@ -1,6 +1,8 @@
 import mongoose, { Schema, Document, Types } from 'mongoose';
 
 export type ExperienceLevel = 'beginner' | 'intermediate' | 'advanced';
+export type UserRole = 'user' | 'admin';
+export type AccountStatus = 'active' | 'suspended' | 'deleted';
 
 export interface IUser {
   name: string;
@@ -17,7 +19,9 @@ export interface IUser {
   githubUrl?: string;
   linkedinUrl?: string;
   savedProjectIds: Types.ObjectId[];
-  accountStatus: 'active' | 'suspended';
+  role: UserRole;
+  accountStatus: AccountStatus;
+  deletedAt?: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -44,17 +48,24 @@ const userSchema = new Schema<IUserDocument>(
     githubUrl: { type: String, trim: true, default: '' },
     linkedinUrl: { type: String, trim: true, default: '' },
     savedProjectIds: [{ type: Schema.Types.ObjectId, ref: 'Project' }],
+    role: {
+      type: String,
+      enum: ['user', 'admin'],
+      default: 'user',
+    },
     accountStatus: {
       type: String,
-      enum: ['active', 'suspended'],
+      enum: ['active', 'suspended', 'deleted'],
       default: 'active',
     },
+    deletedAt: { type: Date, default: null },
   },
   { timestamps: true }
 );
 
 userSchema.index({ skills: 1 });
 userSchema.index({ preferredRoles: 1 });
+userSchema.index({ accountStatus: 1, role: 1, createdAt: -1 });
 userSchema.index({ accountStatus: 1, experienceLevel: 1, updatedAt: -1 });
 userSchema.index({ interests: 1 });
 

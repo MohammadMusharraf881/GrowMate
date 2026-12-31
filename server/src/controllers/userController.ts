@@ -1,5 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import * as userService from '../services/userService.js';
+import { deleteUserAccount } from '../services/accountDeletionService.js';
+import { clearAuthCookies } from '../utils/jwt.js';
 import type { ExperienceLevel } from '../models/User.js';
 import { getParam } from '../utils/objectId.js';
 
@@ -16,6 +18,19 @@ export async function updateMe(req: Request, res: Response, next: NextFunction):
   try {
     const user = await userService.updateMyProfile(req.user!.id, req.body);
     res.status(200).json({ success: true, data: { user } });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function deleteMe(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const result = await deleteUserAccount(req.user!.id, {
+      actorRole: 'self',
+      password: req.body.password,
+    });
+    clearAuthCookies(res);
+    res.status(200).json({ success: true, data: result });
   } catch (err) {
     next(err);
   }

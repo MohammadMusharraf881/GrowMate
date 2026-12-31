@@ -4,8 +4,13 @@ import { AppError } from '../utils/AppError.js';
 import { assertValidObjectId } from '../utils/objectId.js';
 import { Project } from '../models/Project.js';
 import { TeamMembership } from '../models/TeamMembership.js';
+import { User } from '../models/User.js';
 
-export function requireAuth(req: Request, _res: Response, next: NextFunction): void {
+export async function requireAuth(
+  req: Request,
+  _res: Response,
+  next: NextFunction
+): Promise<void> {
   const token = req.cookies?.[ACCESS_TOKEN_COOKIE] as string | undefined;
   if (!token) {
     next(new AppError('Authentication required', 401, 'UNAUTHORIZED'));
@@ -13,11 +18,38 @@ export function requireAuth(req: Request, _res: Response, next: NextFunction): v
   }
 
   try {
-    req.user = verifyAccessToken(token);
+    const payload = verifyAccessToken(token);
+    const dbUser = await User.findById(payload.id)
+      .select('role accountStatus email name')
+      .lean();
+
+    if (!dbUser || dbUser.accountStatus !== 'active') {
+      next(new AppError('Invalid or inactive account session', 401, 'UNAUTHORIZED'));
+      return;
+    }
+
+    req.user = {
+      id: payload.id,
+      email: dbUser.email,
+      name: dbUser.name,
+      role: dbUser.role ?? 'user',
+    };
     next();
   } catch {
     next(new AppError('Invalid or expired session', 401, 'INVALID_TOKEN'));
   }
+}
+
+export function requireAdmin(req: Request, _res: Response, next: NextFunction): void {
+  if (!req.user) {
+    next(new AppError('Authentication required', 401, 'UNAUTHORIZED'));
+    return;
+  }
+  if (req.user.role !== 'admin') {
+    next(new AppError('Administrator privileges required', 403, 'ADMIN_REQUIRED'));
+    return;
+  }
+  next();
 }
 
 export function optionalAuth(req: Request, _res: Response, next: NextFunction): void {

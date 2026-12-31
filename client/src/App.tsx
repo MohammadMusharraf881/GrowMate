@@ -19,6 +19,7 @@ import { DashboardPage } from './pages/DashboardPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { InvitationsPage } from './pages/InvitationsPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { AdminUsersPage } from './pages/AdminUsersPage';
 import { InfoPage } from './pages/InfoPage';
 
 export function App() {
@@ -70,6 +71,14 @@ export function App() {
                 element={
                   <ProtectedRoute>
                     <SettingsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin/users"
+                element={
+                  <ProtectedRoute>
+                    <AdminUsersPage />
                   </ProtectedRoute>
                 }
               />

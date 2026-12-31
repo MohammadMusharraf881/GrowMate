@@ -122,7 +122,7 @@ export async function searchCollaborators(query: CollaboratorSearchQuery, viewer
   const limit = Math.min(36, Math.max(1, Number(query.limit) || 12));
   const sort: CollaboratorSort = query.sort || 'relevance';
 
-  const andClauses: Record<string, unknown>[] = [{ accountStatus: { $ne: 'suspended' } }];
+  const andClauses: Record<string, unknown>[] = [{ accountStatus: 'active' }];
 
   if (viewerId) {
     andClauses.push({ _id: { $ne: new Types.ObjectId(viewerId) } });
@@ -239,7 +239,7 @@ export async function searchCollaborators(query: CollaboratorSearchQuery, viewer
 export async function getCollaboratorById(userId: string) {
   assertValidObjectId(userId, 'user ID');
   const user = await User.findById(userId);
-  if (!user || user.accountStatus === 'suspended') {
+  if (!user || user.accountStatus !== 'active') {
     throw new AppError('Collaborator not found', 404, 'USER_NOT_FOUND');
   }
   const { completedMap, reviewMap } = await getCollaboratorStatsMap([user._id]);

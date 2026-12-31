@@ -1,4 +1,6 @@
 import type {
+  AdminStats,
+  AdminUserItem,
   Application,
   CollaborationType,
   CollaboratorSort,
@@ -25,6 +27,7 @@ import type {
   TeamMember,
   User,
   UserContribution,
+  UserRole,
   UserSummary,
   WorkspaceData,
 } from '../types';
@@ -138,6 +141,14 @@ export const usersApi = {
       method: 'PATCH',
       body: JSON.stringify(body),
     }),
+  deleteMe: (password: string) =>
+    request<{ success: true; data: { deletedUserId: string; transferredProjects: number } }>(
+      '/users/me',
+      {
+        method: 'DELETE',
+        body: JSON.stringify({ password }),
+      }
+    ),
   getMyProjects: () =>
     request<{ success: true; data: { projects: Project[] } }>('/users/me/projects'),
   getSavedProjects: () =>
@@ -441,5 +452,48 @@ export const reviewsApi = {
     request<{ success: true; data: { reportCount: number; status: string } }>(
       `/reviews/${reviewId}/report`,
       { method: 'PATCH' }
+    ),
+};
+
+export const adminApi = {
+  listUsers: (params: {
+    q?: string;
+    role?: UserRole | '';
+    sort?: 'newest' | 'oldest';
+    page?: number;
+    limit?: number;
+  }) => {
+    const search = new URLSearchParams();
+    if (params.q) search.set('q', params.q);
+    if (params.role) search.set('role', params.role);
+    if (params.sort) search.set('sort', params.sort);
+    if (params.page) search.set('page', String(params.page));
+    if (params.limit) search.set('limit', String(params.limit));
+    const qs = search.toString();
+    return request<{
+      success: true;
+      data: {
+        stats: AdminStats;
+        users: AdminUserItem[];
+        meta: PaginationMeta;
+      };
+    }>(`/admin/users${qs ? `?${qs}` : ''}`);
+  },
+  getUser: (userId: string) =>
+    request<{
+      success: true;
+      data: {
+        user: User;
+        activity: {
+          ownedProjectsCount: number;
+          activeMembershipsCount: number;
+          reviewsCount: number;
+        };
+      };
+    }>(`/admin/users/${userId}`),
+  deleteUser: (userId: string) =>
+    request<{ success: true; data: { deletedUserId: string; transferredProjects: number } }>(
+      `/admin/users/${userId}`,
+      { method: 'DELETE' }
     ),
 };

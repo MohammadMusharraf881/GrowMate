@@ -46,6 +46,7 @@ GrowMate connects the entire collaboration lifecycle—from discovering projects
 - **Team Workspace:** Structured workspace for active team members featuring milestones, task assignments and status tracking (`todo` / `in_progress` / `done`), shared external resource links (GitHub, Figma, Docs, Demo), team updates, and member management.
 - **Project Showcase & Peer Reviews:** Completed projects appear in the public Showcase with outcome summaries; eligible participants on completed projects can leave multi-criteria ratings and written reviews, with abuse reporting.
 - **Notifications & Safety:** Real-time-polled in-app notifications for applications, invitations, and status changes, plus project/user/review reporting.
+- **Admin User Management & Account Deletion:** Role-based Admin Panel (`/admin/users`) with real MongoDB user statistics, searchable/paginated user table, and safe account deletion; plus self-service **Danger Zone** account deletion in Account Settings (`/settings`) with password verification, refresh-token revocation, and relationship cleanup.
 
 ---
 
@@ -192,6 +193,7 @@ Run from the repository root (`growMate/`):
 | `npm run lint` | Run ESLint across both `server` and `client` |
 | `npm test` | Run backend Vitest + Supertest integration test suite |
 | `npm run seed --workspace=server` | *(Optional)* Seed sample development data |
+| `npm run bootstrap-admin --workspace=server -- --email <user-email>` | Promote an existing registered user to administrator (interactive confirmation) |
 
 ---
 
@@ -207,6 +209,7 @@ Base URL: `/api/v1` (plus `GET /api/health`)
 - **Invitations:** `POST /invitations`, `GET /invitations/received`, `GET /invitations/sent`, `PATCH /invitations/:id/accept`, `PATCH /invitations/:id/decline`, `PATCH /invitations/:id/withdraw`
 - **Workspace:** `GET /projects/:projectId/workspace`, milestones, tasks, resources, updates, and team management endpoints
 - **Reviews:** `POST /reviews`, `GET /users/:userId/reviews`, `GET /projects/:projectId/reviews`, `PATCH /reviews/:id/report`
+- **Account Deletion & Admin User Management:** `DELETE /users/me` (password-verified self-service deletion), `GET /admin/users`, `GET /admin/users/:userId`, `DELETE /admin/users/:userId` (admin-only)
 - **Notifications & Reports:** `GET /notifications`, `PATCH /notifications/:id/read`, `PATCH /notifications/read-all`, `POST /reports`
 
 ---
@@ -236,6 +239,15 @@ Latest verified test run: **5 test files passed, 12 of 12 tests passed**:
 - `src/__tests__/modules.test.ts` (1 test) — Structured role applications, recruitment pause/reopen, tasks, resources, and bookmarks
 - `src/__tests__/authIsolation.test.ts` (2 tests) — Empty states for newly registered users, ownership isolation, logout revocation, and login persistence
 - `src/__tests__/collaboratorsInvitationsReviews.test.ts` (4 tests) — Multi-keyword skill search, pagination, invitation lifecycle, capacity overflow prevention, completed-project reviews, and genuine rating averages
+- `src/__tests__/accountManagement.test.ts` (2 tests) — Admin RBAC, user listing/search, final-admin protection, password-verified self-service deletion, token revocation, ownership transfer, and relationship cleanup
+
+### Account Deletion & Data Cleanup Policy
+- **Transactions:** Account deletion runs inside a Mongoose `ClientSession` transaction in production (`NODE_ENV=production`) and aborts with `503 TRANSACTION_UNAVAILABLE` if transactions are unavailable, ensuring no partial deletions occur. Standalone fallback is strictly isolated to `NODE_ENV=test`.
+- **Administrator Bootstrap:** Promote your first administrator safely via `npm run bootstrap-admin --workspace=server -- --email <user-email>` (requires an existing active account and interactive `"yes"` confirmation; never creates accounts or modifies passwords).
+- **User Profile & Auth:** Personal fields (`name`, `email`, `bio`, `skills`, `links`, `savedProjectIds`) are anonymized in-place (`accountStatus: 'deleted'`), all refresh tokens are revoked, auth cookies are cleared, and future logins/sessions are rejected.
+- **Admin Rules:** Admins cannot delete themselves from the Admin Panel (`400 ADMIN_SELF_DELETE_FORBIDDEN`) and cannot delete the final remaining administrator (`409 LAST_ADMIN_FORBIDDEN`).
+- **Project Ownership:** Multi-member projects automatically transfer ownership to the earliest active teammate; solo projects with no other active members block deletion (`409 OWNERSHIP_TRANSFER_REQUIRED`) until resolved so no project is left without a valid owner.
+- **Related Records:** Active team memberships are marked `left` and `activeMemberCount` is decremented; pending applications are deleted and pending invitations are withdrawn; assigned milestones and tasks are unassigned while preserving project history; notifications are deleted; historical reviews remain intact with anonymized `"Deleted User"` attribution.
 
 ---
 

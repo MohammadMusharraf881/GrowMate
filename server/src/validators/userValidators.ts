@@ -29,3 +29,7 @@ export const updateProfileSchema = z.object({
   githubUrl: safeHttpUrl.optional(),
   linkedinUrl: safeHttpUrl.optional(),
 });
+
+export const deleteAccountSchema = z.object({
+  password: z.string().min(1, 'Password is required to delete your account'),
+});

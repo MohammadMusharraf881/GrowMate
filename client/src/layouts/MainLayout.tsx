@@ -37,7 +37,7 @@ export function MainLayout({ children }: MainLayoutProps) {
         .then((res) => {
           if (!cancelled) setUnreadCount(res.data.unreadCount);
         })
-        .catch(() => {});
+        .catch(() => { });
     };
 
     fetchUnread();
@@ -141,6 +141,11 @@ export function MainLayout({ children }: MainLayoutProps) {
                   <NavLink to="/invitations" style={navLinkStyle}>
                     Invitations
                   </NavLink>
+                  {user.role === 'admin' && (
+                    <NavLink to="/admin/users" style={navLinkStyle}>
+                      User Management
+                    </NavLink>
+                  )}
                 </>
               )}
               <NavLink to="/showcase" style={navLinkStyle}>
@@ -253,6 +258,9 @@ export function MainLayout({ children }: MainLayoutProps) {
                 <Link to="/projects/new" onClick={() => setMobileOpen(false)}>Start Project</Link>
                 <Link to="/profile" onClick={() => setMobileOpen(false)}>Profile ({user.name})</Link>
                 <Link to="/settings" onClick={() => setMobileOpen(false)}>Settings</Link>
+                {user.role === 'admin' && (
+                  <Link to="/admin/users" onClick={() => setMobileOpen(false)}>User Management</Link>
+                )}
                 <button type="button" className="btn btn-secondary btn-sm" onClick={handleLogout}>
                   Log out
                 </button>

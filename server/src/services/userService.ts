@@ -10,7 +10,7 @@ import type { ExperienceLevel } from '../models/User.js';
 export async function getUserProfile(userId: string) {
   assertValidObjectId(userId, 'user ID');
   const user = await User.findById(userId);
-  if (!user || user.accountStatus === 'suspended') {
+  if (!user || user.accountStatus !== 'active') {
     throw new AppError('User not found', 404, 'USER_NOT_FOUND');
   }
 
