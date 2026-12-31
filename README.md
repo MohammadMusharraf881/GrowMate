@@ -1,89 +1,99 @@
-# GrowMate
+# GrowMate — Find your people. Build something real.
 
-**Find your people. Build something real.**
+GrowMate is a people-powered, project-first collaboration platform built with **MERN + TypeScript** (`MongoDB Atlas`, `Express.js`, `React 19`, `Node.js`, `TypeScript`). It helps people discover real projects, find collaborators with complementary skills, form teams, coordinate execution in a structured workspace, and showcase completed work.
 
-GrowMate is a people-powered, project-first collaboration platform built with the **MERN + TypeScript** stack. Anyone can publish a project idea, discover collaborators by skill and availability, send or receive direct project invitations, review applications, coordinate work inside a structured Team Workspace, and showcase completed projects with verified peer reviews.
+- **Live Deployment:** https://grow-mate-amber.vercel.app
+- **Repository:** https://github.com/MohammadMusharraf881/GrowMate
 
 ---
 
 ## Table of Contents
 
 1. [Problem Statement](#problem-statement)
-2. [Main Features](#main-features)
-3. [Technology Stack](#technology-stack)
-4. [MERN Architecture](#mern-architecture)
-5. [Folder Structure](#folder-structure)
-6. [MongoDB Integration](#mongodb-integration)
-7. [Authentication & Security](#authentication--security)
-8. [Installation & Environment Setup](#installation--environment-setup)
-9. [Local Development Commands](#local-development-commands)
+2. [How GrowMate Differs](#how-growmate-differs)
+3. [How GrowMate Works](#how-growmate-works)
+4. [Implemented Features](#implemented-features)
+5. [Architecture](#architecture)
+6. [Folder Structure](#folder-structure)
+7. [MongoDB Data Models](#mongodb-data-models)
+8. [Authentication, Security & Account Governance](#authentication-security--account-governance)
+9. [Setup & Deployment](#setup--deployment)
 10. [API Overview](#api-overview)
-11. [Screenshots](#screenshots)
-12. [Testing](#testing)
-13. [Known Limitations](#known-limitations)
-14. [Future Improvements](#future-improvements)
-15. [Code0 Development Activities](#code0-development-activities)
-16. [Developer Information](#developer-information)
+11. [Testing](#testing)
+12. [Screenshots](#screenshots)
+13. [Known Limitations & Future Improvements](#known-limitations--future-improvements)
+14. [CodeZero Development Activities](#codezero-development-activities)
+15. [Developer Information](#developer-information)
 
 ---
 
 ## Problem Statement
 
-People with ideas for software products, research experiments, design projects, or community initiatives often struggle to find collaborators with complementary skills. Even when interested contributors connect, organizing applications, clarifying roles and expectations, tracking milestones, and crediting completed work across scattered tools is difficult.
+Many students, developers, designers, researchers, and builders have ideas they want to ship—or skills they want to apply on real work—but struggle to find suitable collaborators. Existing tools each address only one slice of the workflow: finding professional contacts, hosting code, chatting in communities, or tracking tasks once a team already exists.
 
-GrowMate connects the entire collaboration lifecycle—from discovering projects and teammates to forming teams, tracking milestones, and showcasing shipped outcomes—without turning into a job portal, freelancing marketplace, or generic social network.
-
----
-
-## Main Features
-
-- **Authentication & Account Security:** Registration, login, logout, HTTP-only cookie JWT authentication with refresh-token rotation, CSRF protection, and protected routes.
-- **User Profiles:** Public and editable profiles with bio, experience level, self-declared skills, interests, preferred collaboration roles, availability, GitHub/Portfolio/LinkedIn links, and recorded project contributions.
-- **Project Management & Discovery:** Create, edit, pause/reopen recruitment, and delete projects; search and filter by title, description, category, required skills, experience level, collaboration arrangement, and status; bookmark/save projects.
-- **Find Collaborators (Skill-Based People Search):** Multi-keyword, case-insensitive search across skills, roles, bio, and interests; filters for experience level, availability, and category; sorting by relevance, genuine rating, completed collaborations, or recent activity; server-side pagination.
-- **Direct Project Invitations:** Project owners can invite collaborators to specific open roles (`/invitations`); recipients can accept or decline, and senders can withdraw pending invitations with concurrency-safe capacity enforcement.
-- **Role-Based Applications:** Contributors can apply to open projects with relevant skills, availability, portfolio links, and contribution notes; organizers review, accept, or reject applications.
-- **Team Workspace:** Structured workspace for active team members featuring milestones, task assignments and status tracking (`todo` / `in_progress` / `done`), shared external resource links (GitHub, Figma, Docs, Demo), team updates, and member management.
-- **Project Showcase & Peer Reviews:** Completed projects appear in the public Showcase with outcome summaries; eligible participants on completed projects can leave multi-criteria ratings and written reviews, with abuse reporting.
-- **Notifications & Safety:** Real-time-polled in-app notifications for applications, invitations, and status changes, plus project/user/review reporting.
-- **Admin User Management & Account Deletion:** Role-based Admin Panel (`/admin/users`) with real MongoDB user statistics, searchable/paginated user table, and safe account deletion; plus self-service **Danger Zone** account deletion in Account Settings (`/settings`) with password verification, refresh-token revocation, and relationship cleanup.
+GrowMate bridges the gap between **finding the right collaborators** and **actually building and completing a project together**.
 
 ---
 
-## Technology Stack
+## How GrowMate Differs
 
-| Layer | Technologies |
-| --- | --- |
-| **Frontend** | React 19, TypeScript, Vite 6, React Router v7, Framer Motion, Lucide React |
-| **Backend** | Node.js, Express.js, TypeScript, Mongoose, Zod, `bcryptjs`, `jsonwebtoken` |
-| **Security** | Helmet, CORS allowlist, `express-rate-limit`, HTTP-only cookies, CSRF origin/header validation |
-| **Database** | MongoDB Atlas (production/dev), `mongodb-memory-server` (automated tests) |
-| **Testing & Tooling** | Vitest, Supertest, ESLint, `concurrently` |
+GrowMate is designed to **complement** existing specialist tools rather than replace them:
+
+| Platform | Primary Focus | How GrowMate Complements It |
+| --- | --- | --- |
+| **GitHub** | Code hosting, version control, and developer collaboration | GrowMate focuses on discovering projects and matching people into teams before and alongside coding; teams link their GitHub repositories inside the GrowMate workspace. |
+| **LinkedIn** | Professional networking, resumes, and career opportunities | GrowMate focuses on hands-on project collaboration, skill complementarity, and shared deliverables rather than job listings or recruiter feeds. |
+| **Discord** | Community chat and voice channels | GrowMate adds structured project discovery, role-based applications, direct invitations, team formation, and milestone progress tracking. |
+| **Trello** | Task boards and workflow management | GrowMate starts earlier—helping users discover collaborators and form teams before coordinating tasks, milestones, and external resources. |
 
 ---
 
-## MERN Architecture
-
-GrowMate follows a monorepo workspace architecture (`client/` and `server/`) with a strict layered backend:
+## How GrowMate Works
 
 ```text
-React (Vite + TypeScript)
-   │  HTTP-only cookies + X-Requested-With CSRF header
-   ▼
-Express.js API (/api/v1)
-   │  Routes ──► Middleware (Auth, CSRF, Zod Validation, Rate Limiting)
-   │     │
-   │     ▼
-   │  Controllers (HTTP request/response mapping)
-   │     │
-   │     ▼
-   │  Services (Business rules, ownership checks, atomic capacity updates)
-   │     │
-   │     ▼
-   │  Models (Mongoose schemas & compound indexes)
-   ▼
-MongoDB Atlas
+Discover projects
+  → Find collaborators
+    → Apply or invite
+      → Form a team
+        → Collaborate in a workspace
+          → Track milestones and tasks
+            → Showcase completed work
 ```
+
+---
+
+## Implemented Features
+
+All features below are implemented and verified in the codebase:
+
+- **Authentication & Session Security:** Registration, login, logout, HTTP-only cookie JWT access tokens (`15m`), hashed refresh-token rotation (`7d`) with database revocation, CSRF `Origin` + `X-Requested-With` validation, and active-account verification on every authenticated request.
+- **User Profiles & Skill-Based Collaborator Discovery (`/collaborators`, `/profile`, `/users/:id`):** Editable profiles with bio, experience level, self-declared skills, interests, preferred roles, availability, and GitHub/Portfolio/LinkedIn links. Multi-keyword, case-insensitive collaborator search with filters (skill, experience, availability, category/interest), sorting (relevance, genuine rating, completed collaborations, recent), and server-side pagination.
+- **Project Management & Discovery (`/explore`, `/projects/new`, `/projects/:id`):** Create, edit, pause/reopen recruitment, and delete projects; search and filter by category, required skills, experience level, collaboration type, and status; bookmark/save projects; skill-coverage breakdown showing covered vs. needed skills.
+- **Role-Based Applications & Direct Invitations (`/invitations`):** Contributors apply to open roles with relevant skills and contribution notes; organizers accept or reject applications. Project owners can also invite collaborators directly to open roles; recipients accept/decline and senders can withdraw pending invitations with atomic capacity enforcement.
+- **Team Membership & Structured Workspace (`/projects/:id/workspace`):** Active team roster, organizer-managed milestones (members update assigned status), task creation/assignment/filtering, shared external resource links (GitHub, Figma, Docs, Demo), team announcements/updates, and live milestone progress percentage.
+- **Project Showcase & Peer Reviews (`/showcase`):** Completed projects appear in the public Showcase with outcome summaries and links. Eligible participants on completed projects can submit multi-criteria ratings (overall, communication, reliability, contribution, collaboration) and written reviews, with abuse reporting.
+- **Notifications & Safety (`/notifications`):** In-app notification feed for applications, invitations, and membership updates, plus content/user/review reporting.
+- **Admin User Management & Self-Service Account Deletion (`/admin/users`, `/settings`):** Role-based Admin Panel with real MongoDB user statistics, searchable/filterable/paginated user table, user detail modal, and safe user deletion; plus a **Danger Zone** in Account Settings requiring password verification, transactional cleanup (`NODE_ENV=production`), multi-member project ownership transfer, solo-project protection, and full token revocation.
+
+---
+
+## Architecture
+
+GrowMate uses an npm workspaces monorepo (`client/` and `server/`) deployed with a **same-origin Vercel rewrite** to Render (`vercel.json` and `client/vercel.json`) so HTTP-only authentication cookies remain first-party:
+
+```mermaid
+flowchart LR
+  U["Browser (React 19 + Vite 6 + TS)"] -->|"/api/* (Same-Origin)"| V["Vercel Edge Rewrite"]
+  V -->|"HTTPS Proxy"| E["Express.js API on Render (/api/v1)"]
+  E -->|"Auth / CSRF / Zod / Rate Limit"| C["Controllers → Services"]
+  C -->|"Mongoose ODM"| M[("MongoDB Atlas")]
+```
+
+### Technology Stack
+
+- **Frontend (`client/`):** React 19, TypeScript, Vite 6, React Router v7, Framer Motion, Lucide React
+- **Backend (`server/`):** Node.js, Express.js, TypeScript, Mongoose, Zod, `bcryptjs`, `jsonwebtoken`, Helmet, CORS, `express-rate-limit`, `cookie-parser`
+- **Database & Testing:** MongoDB Atlas, Vitest, Supertest, `mongodb-memory-server`
 
 ---
 
@@ -93,211 +103,190 @@ MongoDB Atlas
 growMate/
 ├── client/
 │   ├── src/
-│   │   ├── components/       # Reusable UI (Modal, ProjectCard, InviteToProjectModal, TagInput, etc.)
+│   │   ├── components/       # InviteToProjectModal, Modal, ProjectCard, StatusBadge, TagInput, etc.
 │   │   ├── context/          # AuthContext (loading | authenticated | unauthenticated)
-│   │   ├── hooks/            # Custom hooks (useAuth)
-│   │   ├── layouts/          # MainLayout (sticky header, mobile drawer, footer)
-│   │   ├── pages/            # Home, Explore, Collaborators, Invitations, Workspace, Profile, etc.
-│   │   ├── services/         # Fetch API client with automatic token refresh
-│   │   ├── styles/           # Pale Sage + Ivory + Forest Sage tokens & global CSS
+│   │   ├── hooks/            # useAuth
+│   │   ├── layouts/          # MainLayout (navigation, mobile menu, footer)
+│   │   ├── pages/            # Home, Explore, Collaborators, Invitations, Workspace, AdminUsers, Settings, etc.
+│   │   ├── services/         # Fetch API client with automatic 401 token refresh
+│   │   ├── styles/           # Pale Sage + Ivory + Forest Sage tokens & global styles
 │   │   └── types/            # Shared TypeScript interfaces
-│   └── vite.config.ts
+│   ├── vercel.json           # Frontend-only Vercel rewrite & SPA fallback
+│   └── vite.config.ts        # Local dev proxy (/api -> localhost:5000)
 ├── server/
 │   ├── src/
-│   │   ├── config/           # Environment validation (Zod), MongoDB connection, CORS origins
-│   │   ├── controllers/      # Route handlers
-│   │   ├── middleware/       # Auth, CSRF, errorHandler, notFoundHandler, validate
-│   │   ├── models/           # Mongoose schemas
-│   │   ├── routes/           # Express routers
-│   │   ├── services/         # Business logic
-│   │   ├── utils/            # AppError, JWT helpers, ObjectId validation, dev seed
-│   │   ├── validators/       # Zod request schemas
+│   │   ├── config/           # Zod env validation, MongoDB connection, CORS origin rules
+│   │   ├── controllers/      # HTTP handlers
+│   │   ├── middleware/       # requireAuth, requireAdmin, csrfProtection, validateBody, errorHandler
+│   │   ├── models/           # 13 Mongoose schemas & indexes
+│   │   ├── routes/           # Express routers (/api/v1/*)
+│   │   ├── services/         # Business rules, transactions, allowlist, cleanup
+│   │   ├── utils/            # AppError, JWT helpers, ObjectId checks, seed, bootstrapAdmin
+│   │   ├── validators/       # Zod schemas
 │   │   └── __tests__/        # Vitest + Supertest integration tests
 │   └── .env.example
-├── docs/                     # Phase 1–2 product, architecture, and design system docs
-├── .gitignore
-├── package.json
+├── docs/                     # Planning, architecture, design system & CODE0_REPORT.md
+├── package.json              # Root npm workspaces & scripts
+├── vercel.json               # Root monorepo Vercel config (outputDirectory: client/dist)
 └── README.md
 ```
 
 ---
 
-## MongoDB Integration
+## MongoDB Data Models
 
-GrowMate connects to **MongoDB Atlas** via Mongoose (`server/src/config/db.ts`) using the `MONGODB_URI` environment variable. Key collections and indexes include:
+GrowMate defines 13 Mongoose models in `server/src/models/`:
 
-- `users`: Profile details, skills, interests, preferred roles, `accountStatus`, and saved project IDs.
-- `projects`: Project metadata, required skills/roles, `teamSize`, `activeMemberCount`, `recruitmentStatus`, `status`, and text/compound indexes.
-- `applications`: Unique `(projectId, applicantId)` index preventing duplicate applications.
-- `invitations`: Direct invitations with a partial unique index on `(projectId, inviteeId)` for `pending` invitations and TTL/expiration tracking.
-- `teammemberships`: Unique `(projectId, userId)` index tracking active roles and contribution summaries.
-- `reviews`: Multi-criteria collaboration ratings with a unique `(projectId, reviewerId, revieweeId)` compound index.
-- `milestones`, `tasks`, `projectresources`, `projectupdates`: Workspace coordination records.
-- `notifications`, `reports`, `refreshtokens`: In-app alerts, moderation reports, and hashed refresh tokens for rotation/revocation.
-
----
-
-## Authentication & Security
-
-- **Dual-Token JWT in HTTP-Only Cookies:** Access and refresh tokens are stored in `HttpOnly`, `SameSite` cookies (`JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`), preventing client-side JavaScript token access.
-- **Token Rotation & Revocation:** Refresh tokens are hashed and stored in MongoDB (`RefreshToken`) and rotated on refresh; logout revokes the active refresh token.
-- **CSRF & Origin Protection:** State-changing `/api/v1` requests require the `X-Requested-With: XMLHttpRequest` header and validate request `Origin`/`Referer` against `CLIENT_URL` (with strict production enforcement).
-- **Input & Abuse Controls:** Zod schema validation on all request bodies, `bcryptjs` password hashing, `helmet` security headers, and `express-rate-limit` on global API and invitation endpoints.
-- **Data Isolation:** Authenticated dashboards and personal endpoints query exclusively by the server-verified `req.user.id`; illustrative visitor previews are strictly limited to unauthenticated homepage/demo states.
+| Model | Purpose |
+| --- | --- |
+| `User` | Profile, skills, interests, `role` (`user \| admin`), `accountStatus` (`active \| suspended \| deleted`), saved projects |
+| `Project` | Project metadata, required skills/roles, `teamSize`, `activeMemberCount`, `recruitmentStatus`, `status` |
+| `Application` | Role applications with unique `(projectId, applicantId)` index |
+| `Invitation` | Direct project invitations with partial unique pending index on `(projectId, inviteeId)` and expiration |
+| `TeamMembership` | Active/historical project roles with unique `(projectId, userId)` index |
+| `Milestone` | Organizer-created milestones with optional member assignee |
+| `Task` | Workspace tasks with priority, status, due date, and assignee |
+| `ProjectResource` | External tool links (`github`, `figma`, `docs`, `demo`, `other`) |
+| `ProjectUpdate` | Team announcements and progress notes |
+| `Review` | Completed-project multi-criteria peer reviews with unique `(projectId, reviewerId, revieweeId)` index |
+| `Notification` | User notification feed with deduplication keys |
+| `Report` | Moderation reports for projects and users |
+| `RefreshToken` | SHA-256 hashed refresh tokens with TTL expiration and revocation tracking |
 
 ---
 
-## Installation & Environment Setup
+## Authentication, Security & Account Governance
+
+- **Cookies & CSRF:** Access and refresh tokens are issued in `HttpOnly`, `SameSite=Lax`, `Secure` (in production) cookies. State-changing `/api/v1` requests require `X-Requested-With: XMLHttpRequest` and an allowed `Origin` matching `CLIENT_URL`.
+- **Admin Email Allowlist (`ADMIN_EMAILS`):**
+  - Configured privately on the server (e.g., in Render's Environment tab: `ADMIN_EMAILS=admin1@example.com,admin2@example.com`). Never exposed to the frontend.
+  - Because GrowMate does not yet implement email verification, **automatic promotion on registration or login is intentionally disabled**.
+  - Removing an email from `ADMIN_EMAILS` does **not** automatically downgrade existing administrators.
+  - There is **no public HTTP endpoint** for administrator promotion; promotion is performed exclusively via the interactive CLI (`bootstrapAdmin.ts`), which enforces `ADMIN_EMAILS`, requires explicit `"yes"` confirmation, never creates accounts or modifies passwords, and logs `[ADMIN_AUDIT]` entries.
+- **Account Deletion & Data Retention:**
+  - Production deletions (`NODE_ENV=production`) run inside a MongoDB Atlas `ClientSession` transaction and abort (`503 TRANSACTION_UNAVAILABLE`) if transactions are unavailable—preventing partial deletions.
+  - Multi-member projects owned by the user automatically transfer ownership to the earliest active teammate; solo projects block deletion (`409 OWNERSHIP_TRANSFER_REQUIRED`) until resolved.
+  - User personal fields are anonymized in-place (`accountStatus: 'deleted'`), refresh tokens are revoked, cookies are cleared, pending applications/invitations are cleaned up, tasks/milestones are unassigned, and historical reviews remain intact with `"Deleted User"` attribution.
+  - Admins cannot delete themselves via `/api/v1/admin/users/:userId` (`400`) and cannot delete the final remaining administrator (`409`).
+
+---
+
+## Setup & Deployment
 
 ### Prerequisites
 - Node.js 18+ and npm 9+
-- A MongoDB Atlas cluster (or local MongoDB instance)
+- MongoDB Atlas cluster
 
-### 1. Clone and install dependencies
-```bash
-git clone <your-repository-url>
-cd growMate
-npm install
-```
+### Local Development
+1. Install dependencies from the repository root:
+   ```bash
+   npm install
+   ```
+2. Configure `server/.env` from `server/.env.example`:
+   ```bash
+   cp server/.env.example server/.env
+   ```
+   | Variable | Description | Example / Default |
+   | --- | --- | --- |
+   | `NODE_ENV` | `development`, `test`, or `production` | `development` |
+   | `PORT` | Express port | `5000` |
+   | `CLIENT_URL` | Allowed frontend origin(s), comma-separated | `http://localhost:5173` |
+   | `MONGODB_URI` | MongoDB Atlas connection string | `mongodb+srv://<user>:<pass>@<cluster>.mongodb.net/growmate` |
+   | `JWT_ACCESS_SECRET` | Access token secret (min 16 chars) | Strong random string |
+   | `JWT_REFRESH_SECRET` | Refresh token secret (min 16 chars) | Strong random string |
+   | `ADMIN_EMAILS` | Server-side admin email allowlist | `admin@example.com,second@example.com` |
+3. Start backend (`:5000`) and frontend (`:5173`) concurrently:
+   ```bash
+   npm run dev
+   ```
 
-### 2. Configure backend environment variables
-Copy `server/.env.example` to `server/.env` and fill in your values (never commit `.env` files):
-
-```bash
-cp server/.env.example server/.env
-```
-
-Required variables in `server/.env`:
-| Variable | Description | Example / Default |
-| --- | --- | --- |
-| `NODE_ENV` | Runtime environment (`development`, `test`, `production`) | `development` |
-| `PORT` | Express server port | `5000` |
-| `CLIENT_URL` | Frontend origin allowed by CORS & CSRF | `http://localhost:5173` |
-| `MONGODB_URI` | MongoDB Atlas connection string | `mongodb+srv://<user>:<pass>@<cluster>.mongodb.net/growmate` |
-| `JWT_ACCESS_SECRET` | Secret for signing access tokens (min 16 chars, 32+ recommended) | Strong random string |
-| `JWT_REFRESH_SECRET` | Secret for signing refresh tokens (min 16 chars, 32+ recommended) | Strong random string |
-| `ADMIN_EMAILS` | Comma-separated server-side allowlist of admin emails (never exposed to frontend) | `admin@example.com,second@example.com` |
-
-No secrets or database credentials are exposed to the `client/` frontend; Vite proxies `/api` requests to `http://localhost:5000` in development.
-
----
-
-## Local Development Commands
-
-Run from the repository root (`growMate/`):
-
-| Command | Description |
+### Root Workspace Scripts
+| Command | Purpose |
 | --- | --- |
-| `npm run dev` | Start Express backend (`:5000`) and Vite frontend (`:5173`) concurrently |
-| `npm run build` | Compile TypeScript for `server` and build production bundle for `client` |
-| `npm run typecheck` | Run `tsc --noEmit` / `tsc -b --noEmit` across both workspaces |
+| `npm run dev` | Run server and client together |
+| `npm run build` | Build server (`tsc -p tsconfig.json`) and client (`tsc -b && vite build`) |
+| `npm run typecheck` | Typecheck both `server` and `client` |
 | `npm run lint` | Run ESLint across both `server` and `client` |
-| `npm test` | Run backend Vitest + Supertest integration test suite |
-| `npm run seed --workspace=server` | *(Optional)* Seed sample development data |
-| `npm run bootstrap-admin --workspace=server -- --email <user-email>` | Promote an existing user to admin locally (requires `tsx` devDependency) |
-| `npm run bootstrap-admin:prod --workspace=server -- --email <user-email>` | Promote an existing user to admin in production / Render Shell (`node dist/utils/bootstrapAdmin.js`) |
+| `npm test` | Run backend Vitest + Supertest integration suite |
+| `npm run bootstrap-admin:prod --workspace=server -- --email <email>` | Promote an allowlisted active user to admin in Render Shell |
+
+### Production Deployment (Vercel + Render)
+- **Render (Backend):** Build command `npm ci && npm run build --workspace=server`, start command `npm run start --workspace=server`, with `NODE_ENV=production`, `CLIENT_URL=https://grow-mate-amber.vercel.app`, `MONGODB_URI`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, and `ADMIN_EMAILS`.
+- **Vercel (Frontend):** Proxies `/api/:path*` to the Render backend via `vercel.json` / `client/vercel.json` and falls back other routes to `/index.html`.
+- **Promoting an Admin in Render Shell:** Open **Render Dashboard → Backend Service → Shell** and run:
+  ```bash
+  npm run bootstrap-admin:prod --workspace=server -- --email <allowlisted-user-email>
+  ```
+  Confirm with `yes`, then log out and back in on the frontend to access `/admin/users`.
 
 ---
 
 ## API Overview
 
-Base URL: `/api/v1` (plus `GET /api/health`)
+Base path: `/api/v1` (plus `GET /api/health`)
 
 - **Auth:** `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `POST /auth/refresh`, `GET /auth/me`
-- **Users & Profiles:** `GET /users/:id`, `PATCH /users/me`, `GET /users/me/projects`, `GET /users/me/saved-projects`, `POST|DELETE /users/me/saved-projects/:projectId`
-- **Collaborator Search:** `GET /collaborators`, `GET /collaborators/:userId`
+- **Users:** `GET /users/:id`, `PATCH /users/me`, `DELETE /users/me`, `GET /users/me/projects`, `GET /users/me/saved-projects`, `POST|DELETE /users/me/saved-projects/:projectId`
+- **Collaborators:** `GET /collaborators`, `GET /collaborators/:userId`
 - **Projects:** `GET /projects`, `GET /projects/:id`, `POST /projects`, `PATCH /projects/:id`, `DELETE /projects/:id`
 - **Applications:** `POST /projects/:projectId/applications`, `GET /projects/:projectId/applications`, `GET /applications/me`, `PATCH /applications/:id/review`
 - **Invitations:** `POST /invitations`, `GET /invitations/received`, `GET /invitations/sent`, `PATCH /invitations/:id/accept`, `PATCH /invitations/:id/decline`, `PATCH /invitations/:id/withdraw`
-- **Workspace:** `GET /projects/:projectId/workspace`, milestones, tasks, resources, updates, and team management endpoints
+- **Workspace:** `GET /projects/:projectId/workspace`, milestones, tasks, resources, updates, and team endpoints
 - **Reviews:** `POST /reviews`, `GET /users/:userId/reviews`, `GET /projects/:projectId/reviews`, `PATCH /reviews/:id/report`
-- **Account Deletion & Admin User Management:** `DELETE /users/me` (password-verified self-service deletion), `GET /admin/users`, `GET /admin/users/:userId`, `DELETE /admin/users/:userId` (admin-only)
+- **Admin:** `GET /admin/users`, `GET /admin/users/:userId`, `DELETE /admin/users/:userId`
 - **Notifications & Reports:** `GET /notifications`, `PATCH /notifications/:id/read`, `PATCH /notifications/read-all`, `POST /reports`
-
----
-
-## Screenshots
-
-> Screenshots will be added prior to final submission.
-
-- `[Placeholder: Homepage & Collaboration Overview]`
-- `[Placeholder: Explore Projects & Project Details]`
-- `[Placeholder: Find Collaborators & Project Invitation Modal]`
-- `[Placeholder: Team Workspace & Milestone Tracking]`
 
 ---
 
 ## Testing
 
-Backend integration tests run against an isolated in-memory MongoDB instance (`mongodb-memory-server`) using Vitest and Supertest:
+Automated backend tests run against an isolated in-memory MongoDB instance (`mongodb-memory-server`) using Vitest and Supertest:
 
 ```bash
 npm test
 ```
 
-Latest verified test run: **5 test files passed, 12 of 12 tests passed**:
-- `src/__tests__/health.test.ts` (2 tests) — API health check
-- `src/__tests__/api.test.ts` (3 tests) — CORS/origin validation and end-to-end auth → project → apply → accept → milestones → complete lifecycle
-- `src/__tests__/modules.test.ts` (1 test) — Structured role applications, recruitment pause/reopen, tasks, resources, and bookmarks
-- `src/__tests__/authIsolation.test.ts` (2 tests) — Empty states for newly registered users, ownership isolation, logout revocation, and login persistence
-- `src/__tests__/collaboratorsInvitationsReviews.test.ts` (4 tests) — Multi-keyword skill search, pagination, invitation lifecycle, capacity overflow prevention, completed-project reviews, and genuine rating averages
-- `src/__tests__/accountManagement.test.ts` (3 tests) — Admin RBAC, user listing/search, final-admin protection, password-verified self-service deletion, token revocation, ownership transfer, and relationship cleanup
-- `src/__tests__/adminAllowlist.test.ts` (3 tests) — `ADMIN_EMAILS` parsing/normalization, disabled auto-promotion without email verification, allowlist-enforced promotion, non-downgrade of existing admins, and privilege-escalation prevention
-
-### Admin Email Allowlist & Promotion Policy
-- **Configuring `ADMIN_EMAILS` in Render:** Add `ADMIN_EMAILS` in Render's **Environment** tab as a comma-separated list of normalized emails (e.g., `ADMIN_EMAILS=admin1@example.com,admin2@example.com`). This variable is server-only and never exposed to the React frontend or API responses.
-- **Email Verification Limitation:** GrowMate does not currently implement SMTP/OTP email verification. Because email ownership is not verified automatically during signup, **automatic admin promotion on registration or login is intentionally disabled**.
-- **Adding an Administrator (Render Shell — Production):**
-  1. Ensure the user has already registered an active GrowMate account.
-  2. Add their email to `ADMIN_EMAILS` in **Render Dashboard → Environment** (e.g., `ADMIN_EMAILS=musharraf1857@gmail.com,second-admin@gmail.com`) and let Render apply the environment update.
-  3. Open **Render Dashboard → Your Backend Service → Shell**.
-  4. Run the compiled production bootstrap command (uses Render's existing MongoDB Atlas connection, no local IP whitelisting needed):
-     ```bash
-     npm run bootstrap-admin:prod --workspace=server -- --email musharraf1857@gmail.com
-     ```
-  5. When prompted, type `yes` and press Enter.
-  6. **Verify:** Log out and log back in on the frontend (or refresh `/api/v1/auth/me`) and confirm **User Management** (`/admin/users`) appears in the navigation bar.
-  7. **Adding another administrator:** Add the new email to `ADMIN_EMAILS` in Render, then repeat steps 3–5 for that user's email.
-  8. **Security Note:** There is **no public HTTP endpoint** for administrator promotion; promotion can only be performed via the interactive server-side CLI.
-- **Removing an Email from `ADMIN_EMAILS`:** Removing an email prevents future promotion via the allowlist, but **does not automatically downgrade** existing administrators (role changes must be intentional).
-- **Security Rules:** Public registration and `PATCH /api/v1/users/me` ignore any `role` field; all `/api/v1/admin/*` routes enforce `requireAuth` + `requireAdmin`, block admin self-deletion (`400`), and block deleting the final remaining administrator (`409`).
-
-### Account Deletion & Data Cleanup Policy
-- **Transactions:** Account deletion runs inside a Mongoose `ClientSession` transaction in production (`NODE_ENV=production`) and aborts with `503 TRANSACTION_UNAVAILABLE` if transactions are unavailable, ensuring no partial deletions occur. Standalone fallback is strictly isolated to `NODE_ENV=test`.
-- **Administrator Bootstrap:** Promote your first administrator safely via `npm run bootstrap-admin --workspace=server -- --email <user-email>` (requires an existing active account and interactive `"yes"` confirmation; never creates accounts or modifies passwords).
-- **User Profile & Auth:** Personal fields (`name`, `email`, `bio`, `skills`, `links`, `savedProjectIds`) are anonymized in-place (`accountStatus: 'deleted'`), all refresh tokens are revoked, auth cookies are cleared, and future logins/sessions are rejected.
-- **Admin Rules:** Admins cannot delete themselves from the Admin Panel (`400 ADMIN_SELF_DELETE_FORBIDDEN`) and cannot delete the final remaining administrator (`409 LAST_ADMIN_FORBIDDEN`).
-- **Project Ownership:** Multi-member projects automatically transfer ownership to the earliest active teammate; solo projects with no other active members block deletion (`409 OWNERSHIP_TRANSFER_REQUIRED`) until resolved so no project is left without a valid owner.
-- **Related Records:** Active team memberships are marked `left` and `activeMemberCount` is decremented; pending applications are deleted and pending invitations are withdrawn; assigned milestones and tasks are unassigned while preserving project history; notifications are deleted; historical reviews remain intact with anonymized `"Deleted User"` attribution.
+Latest verified run: **7 test files passed, 19 of 19 tests passed**:
+- `server/src/__tests__/health.test.ts` (2 tests) — API health check and 404 handling
+- `server/src/__tests__/api.test.ts` (3 tests) — Origin/CSRF enforcement and full auth → project → apply → accept → milestones → complete lifecycle
+- `server/src/__tests__/modules.test.ts` (1 test) — Structured role applications, recruitment pause/reopen, tasks, resources, and bookmarks
+- `server/src/__tests__/authIsolation.test.ts` (2 tests) — Empty states for new users, data isolation, logout revocation, and login persistence
+- `server/src/__tests__/collaboratorsInvitationsReviews.test.ts` (4 tests) — Multi-keyword skill search, pagination, invitation lifecycle, capacity enforcement, and completed-project peer reviews
+- `server/src/__tests__/accountManagement.test.ts` (3 tests) — Admin RBAC, search/list, final-admin protection, admin self-delete block, production transaction abort on standalone topology, concurrent deletion safety, password verification, and ownership transfer
+- `server/src/__tests__/adminAllowlist.test.ts` (4 tests) — `ADMIN_EMAILS` parsing, disabled auto-promotion without email verification, allowlist-enforced CLI promotion, non-downgrade of existing admins, and privilege-escalation prevention
 
 ---
 
-## Known Limitations
+## Screenshots
 
-- **Email Verification & Password Reset:** SMTP-based email verification and automated password-reset emails are deferred in the current MVP.
-- **Cross-Origin Cookie Deployment:** Deploying frontend and backend on different top-level domains requires configuring HTTPS, `SameSite=None; Secure`, and `CLIENT_URL` accordingly.
-- **No Built-in Real-Time Chat or Video:** Teams coordinate asynchronously via workspace updates, tasks, milestones, and external links (GitHub, Figma, Docs).
-- **Client Bundle Size:** Vite production build emits a >500 kB chunk warning (`dist/assets/index-*.js` ~582 kB) due to combining all routes into a single bundle without route-level `React.lazy` splitting.
+> Screenshots are pending final capture and will be added prior to submission.
 
----
-
-## Future Improvements
-
-- Route-level code splitting for secondary pages to reduce initial JS bundle size.
-- Optional SMTP integration for email verification and password reset.
-- Richer notification preferences and project activity timelines.
-- Optional self-service account deletion UI wired to full data cleanup.
+- `[Placeholder: Homepage & Collaboration Overview]`
+- `[Placeholder: Explore Projects & Project Details]`
+- `[Placeholder: Find Collaborators & Project Invitation Modal]`
+- `[Placeholder: Team Workspace & Milestone Tracking]`
+- `[Placeholder: Admin User Management & Account Settings Danger Zone]`
 
 ---
 
-## Code0 Development Activities
+## Known Limitations & Future Improvements
 
-Code0 development activities are currently **pending** and will be documented here after actual use of the Code0 extension.
+- **Email Verification & Password Reset:** SMTP-based email verification and automated password-reset flows are not yet implemented; consequently, automatic admin promotion via `ADMIN_EMAILS` remains disabled.
+- **No Built-In Real-Time Chat or Video:** Teams coordinate asynchronously via workspace updates, tasks, milestones, and external tool links (GitHub, Figma, Docs).
+- **Frontend Unit Tests:** Automated tests currently cover the backend API and database workflows; no React Testing Library / Vitest frontend test suite is configured yet.
+- **Client Bundle Splitting:** Vite builds the client routes into a single bundle (`~598 kB` minified) and would benefit from route-level `React.lazy` code splitting in the future.
+
+---
+
+## CodeZero Development Activities
+
+CodeZero is installed and authenticated in VS Code, but repository indexing has been slow and `Graph` and `Functions` analyses have not yet completed. Full details, planned engineering activities, and independent verification methods are documented honestly in [docs/CODE0_REPORT.md](docs/CODE0_REPORT.md).
 
 ---
 
 ## Developer Information
 
-- **Project:** GrowMate — Collaborative Project-Building Platform
-- **Author:** [Your Name]
-- **Context:** Software Engineering Internship Assessment
+- **Developer:** `[Your Name]`
+- **Assessment Context:** Software Developer Internship Assessment — Frigga Cloud Labs
+- **Repository:** https://github.com/MohammadMusharraf881/GrowMate
+- **Live URL:** https://grow-mate-amber.vercel.app
