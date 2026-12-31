@@ -176,6 +176,7 @@ Required variables in `server/.env`:
 | `MONGODB_URI` | MongoDB Atlas connection string | `mongodb+srv://<user>:<pass>@<cluster>.mongodb.net/growmate` |
 | `JWT_ACCESS_SECRET` | Secret for signing access tokens (min 16 chars, 32+ recommended) | Strong random string |
 | `JWT_REFRESH_SECRET` | Secret for signing refresh tokens (min 16 chars, 32+ recommended) | Strong random string |
+| `ADMIN_EMAILS` | Comma-separated server-side allowlist of admin emails (never exposed to frontend) | `admin@example.com,second@example.com` |
 
 No secrets or database credentials are exposed to the `client/` frontend; Vite proxies `/api` requests to `http://localhost:5000` in development.
 
@@ -193,7 +194,8 @@ Run from the repository root (`growMate/`):
 | `npm run lint` | Run ESLint across both `server` and `client` |
 | `npm test` | Run backend Vitest + Supertest integration test suite |
 | `npm run seed --workspace=server` | *(Optional)* Seed sample development data |
-| `npm run bootstrap-admin --workspace=server -- --email <user-email>` | Promote an existing registered user to administrator (interactive confirmation) |
+| `npm run bootstrap-admin --workspace=server -- --email <user-email>` | Promote an existing user to admin locally (requires `tsx` devDependency) |
+| `npm run bootstrap-admin:prod --workspace=server -- --email <user-email>` | Promote an existing user to admin in production / Render Shell (`node dist/utils/bootstrapAdmin.js`) |
 
 ---
 
@@ -239,7 +241,26 @@ Latest verified test run: **5 test files passed, 12 of 12 tests passed**:
 - `src/__tests__/modules.test.ts` (1 test) — Structured role applications, recruitment pause/reopen, tasks, resources, and bookmarks
 - `src/__tests__/authIsolation.test.ts` (2 tests) — Empty states for newly registered users, ownership isolation, logout revocation, and login persistence
 - `src/__tests__/collaboratorsInvitationsReviews.test.ts` (4 tests) — Multi-keyword skill search, pagination, invitation lifecycle, capacity overflow prevention, completed-project reviews, and genuine rating averages
-- `src/__tests__/accountManagement.test.ts` (2 tests) — Admin RBAC, user listing/search, final-admin protection, password-verified self-service deletion, token revocation, ownership transfer, and relationship cleanup
+- `src/__tests__/accountManagement.test.ts` (3 tests) — Admin RBAC, user listing/search, final-admin protection, password-verified self-service deletion, token revocation, ownership transfer, and relationship cleanup
+- `src/__tests__/adminAllowlist.test.ts` (3 tests) — `ADMIN_EMAILS` parsing/normalization, disabled auto-promotion without email verification, allowlist-enforced promotion, non-downgrade of existing admins, and privilege-escalation prevention
+
+### Admin Email Allowlist & Promotion Policy
+- **Configuring `ADMIN_EMAILS` in Render:** Add `ADMIN_EMAILS` in Render's **Environment** tab as a comma-separated list of normalized emails (e.g., `ADMIN_EMAILS=admin1@example.com,admin2@example.com`). This variable is server-only and never exposed to the React frontend or API responses.
+- **Email Verification Limitation:** GrowMate does not currently implement SMTP/OTP email verification. Because email ownership is not verified automatically during signup, **automatic admin promotion on registration or login is intentionally disabled**.
+- **Adding an Administrator (Render Shell — Production):**
+  1. Ensure the user has already registered an active GrowMate account.
+  2. Add their email to `ADMIN_EMAILS` in **Render Dashboard → Environment** (e.g., `ADMIN_EMAILS=musharraf1857@gmail.com,second-admin@gmail.com`) and let Render apply the environment update.
+  3. Open **Render Dashboard → Your Backend Service → Shell**.
+  4. Run the compiled production bootstrap command (uses Render's existing MongoDB Atlas connection, no local IP whitelisting needed):
+     ```bash
+     npm run bootstrap-admin:prod --workspace=server -- --email musharraf1857@gmail.com
+     ```
+  5. When prompted, type `yes` and press Enter.
+  6. **Verify:** Log out and log back in on the frontend (or refresh `/api/v1/auth/me`) and confirm **User Management** (`/admin/users`) appears in the navigation bar.
+  7. **Adding another administrator:** Add the new email to `ADMIN_EMAILS` in Render, then repeat steps 3–5 for that user's email.
+  8. **Security Note:** There is **no public HTTP endpoint** for administrator promotion; promotion can only be performed via the interactive server-side CLI.
+- **Removing an Email from `ADMIN_EMAILS`:** Removing an email prevents future promotion via the allowlist, but **does not automatically downgrade** existing administrators (role changes must be intentional).
+- **Security Rules:** Public registration and `PATCH /api/v1/users/me` ignore any `role` field; all `/api/v1/admin/*` routes enforce `requireAuth` + `requireAdmin`, block admin self-deletion (`400`), and block deleting the final remaining administrator (`409`).
 
 ### Account Deletion & Data Cleanup Policy
 - **Transactions:** Account deletion runs inside a Mongoose `ClientSession` transaction in production (`NODE_ENV=production`) and aborts with `503 TRANSACTION_UNAVAILABLE` if transactions are unavailable, ensuring no partial deletions occur. Standalone fallback is strictly isolated to `NODE_ENV=test`.

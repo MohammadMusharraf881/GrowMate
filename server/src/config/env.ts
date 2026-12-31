@@ -44,6 +44,20 @@ const envSchema = z.object({
     .string()
     .min(16)
     .default('dev-growmate-refresh-secret-change-in-prod'),
+  ADMIN_EMAILS: z
+    .string()
+    .optional()
+    .default('')
+    .refine(
+      (val) => {
+        const entries = val
+          .split(',')
+          .map((e) => e.trim())
+          .filter(Boolean);
+        return entries.every((e) => z.string().email().safeParse(e).success);
+      },
+      { message: 'ADMIN_EMAILS must be a comma-separated list of valid email addresses' }
+    ),
 });
 
 const parsed = envSchema.safeParse(process.env);

@@ -9,6 +9,7 @@
     "start": "node dist/server.js",
     "seed": "tsx src/utils/seed.ts",
     "bootstrap-admin": "tsx src/utils/bootstrapAdmin.ts",
+    "bootstrap-admin:prod": "node dist/utils/bootstrapAdmin.js",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
     "test": "vitest run"

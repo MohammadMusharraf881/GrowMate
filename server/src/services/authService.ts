@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs';
 import { User, IUserDocument } from '../models/User.js';
 import { RefreshToken } from '../models/RefreshToken.js';
 import { AppError } from '../utils/AppError.js';
+import { canAutoPromoteAccount } from './adminAllowlistService.js';
 import {
   generateRefreshToken,
   hashToken,
@@ -72,6 +73,7 @@ export async function registerUser(input: {
     name: input.name,
     email: input.email,
     passwordHash,
+    role: 'user',
   });
 
   const tokens = await issueTokens(user);
@@ -88,6 +90,10 @@ export async function loginUser(input: { email: string; password: string }) {
   if (!isMatch) {
     throw new AppError('Invalid email or password', 401, 'INVALID_CREDENTIALS');
   }
+
+  // Automatic allowlist promotion remains disabled until email verification is implemented.
+  // Existing admins are never downgraded if removed from ADMIN_EMAILS.
+  canAutoPromoteAccount(user);
 
   const tokens = await issueTokens(user);
   return { user: sanitizeUser(user), tokens };
